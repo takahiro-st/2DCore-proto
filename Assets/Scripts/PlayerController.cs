@@ -4,7 +4,14 @@ public class PlayerController : MonoBehaviour
 {
     public float moveSpeed = 5f;
     public float attackRange = 1.5f;
-    public GameObject attackEffectPrefab; // 攻撃エフェクト（省略可能）
+    public GameObject attackEffectPrefab;
+
+    private Animator animator;
+
+    void Start()
+    {
+        animator = GetComponent<Animator>();
+    }
 
     void Update()
     {
@@ -23,22 +30,23 @@ public class PlayerController : MonoBehaviour
 
     void Attack()
     {
-        // 半径 attackRange 内の敵を探す
+        animator.SetTrigger("Attack");
+
+        // 攻撃範囲内の敵を検索
         Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(transform.position, attackRange);
 
         foreach (Collider2D enemy in hitEnemies)
         {
             if (enemy.CompareTag("Enemy"))
             {
-                enemy.GetComponent<EnemyController>()?.Die();
+                enemy.GetComponent<EnemyController>()?.TakeDamage(transform.position);
             }
         }
-
-        // 攻撃エフェクト（任意）
+        // エフェクト（省略可）
         // Instantiate(attackEffectPrefab, transform.position, Quaternion.identity);
     }
 
-    // 攻撃範囲の可視化（Gizmos）
+    // 攻撃範囲の可視化
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.red;
